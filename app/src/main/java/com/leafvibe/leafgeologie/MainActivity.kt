@@ -133,6 +133,7 @@ fun LeafGeologieApp(incomingText: String = "") {
                     NavigationBarItem(tab == 1, { tab = 1 }, icon = { Icon(Icons.Default.BookmarkBorder, null) }, label = { Text("Favoris") })
                     NavigationBarItem(tab == 2, { tab = 2 }, icon = { Text("▤") }, label = { Text("Carnet") })
                     NavigationBarItem(tab == 3, { tab = 3 }, icon = { Text("✓") }, label = { Text("Quiz") })
+                    NavigationBarItem(tab == 4, { tab = 4 }, icon = { Text("⚗") }, label = { Text("Labo") })
                 }
             },
             containerColor = MaterialTheme.colorScheme.background
@@ -146,6 +147,8 @@ fun LeafGeologieApp(incomingText: String = "") {
                 }
             } else if (tab == 3) {
                 QuizScreen(Modifier.fillMaxSize().padding(padding))
+            } else if (tab == 4) {
+                IdentificationLab(Modifier.fillMaxSize().padding(padding))
             } else {
                 Column(Modifier.fillMaxSize().padding(padding)) {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -213,6 +216,72 @@ fun LeafGeologieApp(incomingText: String = "") {
     }
 }
 
+
+
+@Composable
+private fun IdentificationLab(modifier: Modifier = Modifier) {
+    var colorChoice by remember { mutableStateOf("Toutes") }
+    var hardnessChoice by remember { mutableStateOf("Toutes") }
+    var lusterChoice by remember { mutableStateOf("Tous") }
+    var traceChoice by remember { mutableStateOf("Toutes") }
+    val colorOptions = listOf("Toutes", "Blanc", "Noir", "Vert", "Rouge", "Jaune", "Violet", "Rose", "Gris")
+    val hardnessOptions = listOf("Toutes", "Tendre (≤ 3)", "Moyenne (4–6)", "Dure (≥ 7)")
+    val lusterOptions = listOf("Tous", "Vitreux", "Métallique", "Nacré", "Terreux", "Adamantin")
+    val traceOptions = listOf("Toutes", "Blanche", "Noire", "Rouge", "Brune", "Grise")
+    val candidates = minerals.filter { it.hardness > 0f }.filter { m ->
+        (colorChoice == "Toutes" || m.color.contains(colorChoice, true)) &&
+        (hardnessChoice == "Toutes" ||
+            (hardnessChoice == "Tendre (≤ 3)" && m.hardness <= 3f) ||
+            (hardnessChoice == "Moyenne (4–6)" && m.hardness in 4f..6f) ||
+            (hardnessChoice == "Dure (≥ 7)" && m.hardness >= 7f)) &&
+        (lusterChoice == "Tous" || m.luster.contains(lusterChoice, true)) &&
+        (traceChoice == "Toutes" || m.streak.contains(traceChoice, true))
+    }.take(8)
+    Column(modifier.padding(horizontal = 16.dp, vertical = 14.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("Laboratoire d’identification", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Décris les propriétés observées sur ton échantillon. Le laboratoire filtre les fiches qui correspondent à tous tes critères.")
+        Surface(color = LeafDeep, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("MÉTHODE", color = Color(0xFFB7D9BD), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Text("Observe d’abord la couleur, puis estime la dureté et examine l’éclat et la trace.", color = Color.White)
+            }
+        }
+        LabChoice("Couleur dominante", colorOptions, colorChoice) { colorChoice = it }
+        LabChoice("Dureté Mohs", hardnessOptions, hardnessChoice) { hardnessChoice = it }
+        LabChoice("Éclat", lusterOptions, lusterChoice) { lusterChoice = it }
+        LabChoice("Couleur de la trace", traceOptions, traceChoice) { traceChoice = it }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Résultats correspondants", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            TextButton(onClick = { colorChoice = "Toutes"; hardnessChoice = "Toutes"; lusterChoice = "Tous"; traceChoice = "Toutes" }) { Text("Effacer") }
+        }
+        if (candidates.isEmpty()) {
+            Text("Aucune fiche ne correspond exactement à tous ces critères. Essaie d’élargir un filtre ou vérifie tes observations.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            candidates.forEach { m ->
+                Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = LeafMint)) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(m.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = LeafDeep)
+                        Text("\${m.formula} · \${m.family}", style = MaterialTheme.typography.bodySmall)
+                        Text("Dureté \${m.hardness} Mohs · \${m.color} · \${m.luster} · trace \${m.streak}", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+        Text("Important : cette aide est indicative. Plusieurs minéraux peuvent partager des propriétés proches ; confirme avec plusieurs tests et une source fiable.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun LabChoice(title: String, options: List<String>, selected: String, onSelect: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            options.forEach { option ->
+                FilterChip(selected = selected == option, onClick = { onSelect(option) }, label = { Text(option) })
+            }
+        }
+    }
+}
 
 private data class QuizQuestion(val prompt: String, val choices: List<String>, val answer: Int, val explanation: String)
 
