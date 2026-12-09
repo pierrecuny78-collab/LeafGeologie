@@ -135,6 +135,7 @@ fun LeafGeologieApp(incomingText: String = "") {
                     NavigationBarItem(tab == 2, { tab = 2 }, icon = { Text("▤") }, label = { Text("Carnet") })
                     NavigationBarItem(tab == 3, { tab = 3 }, icon = { Text("✓") }, label = { Text("Quiz") })
                     NavigationBarItem(tab == 4, { tab = 4 }, icon = { Text("⚗") }, label = { Text("Labo") })
+                    NavigationBarItem(tab == 5, { tab = 5 }, icon = { Text("🌍") }, label = { Text("Atlas") })
                 }
             },
             containerColor = MaterialTheme.colorScheme.background
@@ -150,6 +151,8 @@ fun LeafGeologieApp(incomingText: String = "") {
                 QuizScreen(Modifier.fillMaxSize().padding(padding))
             } else if (tab == 4) {
                 IdentificationLab(Modifier.fillMaxSize().padding(padding))
+            } else if (tab == 5) {
+                GeologyAtlas(Modifier.fillMaxSize().padding(padding))
             } else {
                 Column(Modifier.fillMaxSize().padding(padding)) {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -159,6 +162,17 @@ fun LeafGeologieApp(incomingText: String = "") {
                                 Text("Comprendre les trésors de la Terre.", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                                 Text("Fiches et identification guidée · hors ligne", color = Color(0xFFD4E4D7), style = MaterialTheme.typography.bodySmall)
                             }
+                        }
+                        Card(onClick = { tab = 5 }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = LeafMint)) {
+                            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("🌍", style = MaterialTheme.typography.headlineMedium)
+                                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                    Text("Atlas de l’histoire de la Terre", fontWeight = FontWeight.Bold)
+                                    Text("Ères, fossiles, tectonique et volcans", style = MaterialTheme.typography.bodySmall)
+                                }
+                                Text("Ouvrir  ›", color = LeafGreen, style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
                         }
                         OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Minéral, formule, propriété…") }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true, shape = RoundedCornerShape(16.dp))
                         Text("Famille minérale", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
@@ -218,6 +232,68 @@ fun LeafGeologieApp(incomingText: String = "") {
 }
 
 
+
+
+private data class AtlasEntry(val period: String, val date: String, val life: String, val geology: String, val marker: String)
+
+@Composable
+private fun GeologyAtlas(modifier: Modifier = Modifier) {
+    val eras = listOf(
+        AtlasEntry("Précambrien", "4,54 milliards à 539 millions d’années", "Premières formes de vie, d’abord microbiennes ; oxygénation progressive de l’atmosphère.", "Formation des premiers continents et des très anciennes roches ; refroidissement de la Terre et mise en place des océans.", "🌋"),
+        AtlasEntry("Cambrien", "539 à 485 millions d’années", "Grande diversification des animaux marins ; les organismes à parties dures se fossilisent plus facilement.", "Vastes mers peu profondes ; trilobites fréquents dans les archives fossiles.", "🦐"),
+        AtlasEntry("Ordovicien et Silurien", "485 à 419 millions d’années", "Diversification marine ; premières plantes terrestres simples au cours de cette tranche.", "Sédimentation marine abondante, glaciation et variations du niveau marin.", "🌿"),
+        AtlasEntry("Dévonien", "419 à 359 millions d’années", "Développement des poissons, premières forêts et premiers vertébrés tétrapodes.", "Récifs étendus et dépôts continentaux ; paysages terrestres en transformation.", "🐟"),
+        AtlasEntry("Carbonifère et Permien", "359 à 252 millions d’années", "Forêts marécageuses à l’origine de nombreux charbons ; diversification des reptiles.", "Assemblage de la Pangée ; volcanisme et changements climatiques majeurs.", "🌳"),
+        AtlasEntry("Trias", "252 à 201 millions d’années", "Reprise de la biodiversité après la crise de fin du Permien ; premiers dinosaures et mammifères.", "La Pangée commence à se fragmenter ; grands bassins sédimentaires.", "🦎"),
+        AtlasEntry("Jurassique", "201 à 145 millions d’années", "Diversification des dinosaures ; premiers oiseaux connus.", "Ouverture progressive de domaines océaniques ; dépôts marins riches en ammonites.", "🦕"),
+        AtlasEntry("Crétacé", "145 à 66 millions d’années", "Diversification des plantes à fleurs ; extinction majeure à la fin de la période.", "Niveau marin souvent élevé ; impact de Chicxulub à la limite Crétacé-Paléogène.", "🌼"),
+        AtlasEntry("Paléogène et Néogène", "66 à 2,58 millions d’années", "Diversification des mammifères et oiseaux ; évolution des premiers hominines.", "Surrection de grandes chaînes de montagnes et évolution des climats et océans actuels.", "🐘"),
+        AtlasEntry("Quaternaire", "2,58 millions d’années à aujourd’hui", "Évolution du genre Homo, apparition d’Homo sapiens et développement des sociétés humaines.", "Alternance de périodes glaciaires et interglaciaires ; modelage récent des paysages.", "🧊")
+    )
+    val topics = listOf(
+        Triple("Divergence", "Deux plaques s’écartent : du magma peut remonter et former de la nouvelle croûte, notamment au niveau des dorsales océaniques.", "🌊"),
+        Triple("Convergence", "Deux plaques se rapprochent : subduction possible si une plaque plonge sous l’autre, ou formation de montagnes lors d’une collision continentale.", "⛰️"),
+        Triple("Coulissage", "Deux plaques glissent horizontalement l’une contre l’autre ; les contraintes peuvent provoquer des séismes.", "↔️"),
+        Triple("Volcanisme", "Un volcan émet du magma devenu lave, des gaz et parfois des fragments solides. Le style éruptif dépend notamment du magma et du contexte.", "🌋")
+    )
+    Column(modifier.padding(horizontal = 16.dp, vertical = 14.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Atlas géologique", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Une traversée chronologique de l’histoire de la Terre, puis les mécanismes qui façonnent sa surface.")
+        Surface(color = LeafDeep, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("REPÈRES", color = Color(0xFFB7D9BD), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Text("La Terre s’est formée il y a environ 4,54 milliards d’années. Les dates géologiques sont des repères arrondis.", color = Color.White)
+            }
+        }
+        Text("Frise du temps géologique", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        eras.forEachIndexed { index, e ->
+            Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = if (index % 2 == 0) LeafMint else Color.White)) {
+                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.Top) {
+                    Text(e.marker, style = MaterialTheme.typography.headlineMedium)
+                    Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(e.period, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(e.date, style = MaterialTheme.typography.labelMedium, color = LeafGreen)
+                        Text("Vie : ${e.life}", style = MaterialTheme.typography.bodySmall)
+                        Text("Terre : ${e.geology}", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+        Text("Tectonique des plaques", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        topics.forEach { (name, description, emoji) ->
+            Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.Top) {
+                    Text(emoji, style = MaterialTheme.typography.headlineSmall)
+                    Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(name, fontWeight = FontWeight.Bold)
+                        Text(description, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
+        Text("À retenir : fossiles, roches et structures géologiques sont des indices complémentaires pour reconstituer l’histoire d’une région.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
 
 @Composable
 private fun IdentificationLab(modifier: Modifier = Modifier) {
