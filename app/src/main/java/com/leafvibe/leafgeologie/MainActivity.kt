@@ -56,8 +56,8 @@ private val minerals = listOf(
     Mineral("dolomite","Dolomite","CaMg(CO₃)₂","Carbonates","Blanc, rose ou gris",3.5f,"Vitreux à nacré","2,85","Blanche","Rhomboédrique","Carbonate fréquent dans les dolomies."),
     Mineral("apatite","Apatite","Ca₅(PO₄)₃(F,Cl,OH)","Phosphates","Vert, bleu ou brun",5f,"Vitreux","3,2","Blanche","Imparfait","Minéral phosphate présent dans de nombreuses roches."),
     Mineral("sulfur","Soufre natif","S","Éléments natifs","Jaune",2f,"Résineux","2,1","Blanche à jaune pâle","Imparfait","Élément natif associé notamment aux environnements volcaniques."),
-    Mineral("tourmaline","Tourmaline","Groupe de silicates","Silicates","Noir, vert, rose",7–7.5f,"Vitreux","3,0–3,3","Blanche","Indistinct","Groupe de silicates aux compositions et couleurs variées."),
-    Mineral("garnet","Grenat","Groupe de silicates","Silicates","Rouge, brun, vert",6.5–7.5f,"Vitreux","3,5–4,3","Blanche","Aucun","Groupe de minéraux fréquent dans les roches métamorphiques."),
+    Mineral("tourmaline","Tourmaline","Groupe de silicates","Silicates","Noir, vert, rose",7f,"Vitreux","3,0–3,3","Blanche","Indistinct","Groupe de silicates aux compositions et couleurs variées."),
+    Mineral("garnet","Grenat","Groupe de silicates","Silicates","Rouge, brun, vert",7f,"Vitreux","3,5–4,3","Blanche","Aucun","Groupe de minéraux fréquent dans les roches métamorphiques."),
     Mineral("granite","Granite","Quartz + feldspaths + micas","Roches magmatiques","Clair, moucheté",0f,"Granulaire","—","—","—","Roche plutonique à gros cristaux, refroidie lentement en profondeur."),
     Mineral("basalt","Basalte","Plagioclase + pyroxène ± olivine","Roches magmatiques","Gris foncé à noir",0f,"Fin","—","—","—","Roche volcanique sombre à grains généralement très fins."),
     Mineral("obsidian","Obsidienne","Verre volcanique","Roches magmatiques","Noir, brun ou vert",0f,"Vitreux","—","—","—","Verre naturel issu du refroidissement rapide d'une lave."),
@@ -164,7 +164,7 @@ fun LeafGeologieApp(incomingText: String = "") {
                                     Column(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Text(mineral.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                                         Text("${mineral.formula} · ${mineral.family}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        Text("Dureté ${mineral.hardness} Mohs · ${mineral.luster}", style = MaterialTheme.typography.labelSmall, color = LeafGreen)
+                                        Text(if (mineral.hardness > 0f) "Dureté ${mineral.hardness} Mohs · ${mineral.luster}" else "${mineral.luster} · fiche descriptive", style = MaterialTheme.typography.labelSmall, color = LeafGreen)
                                     }
                                     IconButton(onClick = {
                                         favorites = if (favorites.contains(mineral.id)) favorites - mineral.id else favorites + mineral.id
@@ -188,7 +188,7 @@ fun LeafGeologieApp(incomingText: String = "") {
                         Text(m.description)
                         HorizontalDivider()
                         DetailLine("Famille",m.family); DetailLine("Couleur",m.color)
-                        DetailLine("Dureté"," ${m.hardness} / 10 Mohs"); DetailLine("Éclat",m.luster)
+                        DetailLine("Dureté", if (m.hardness > 0f) "${m.hardness} / 10 Mohs" else "Non applicable"); DetailLine("Éclat",m.luster)
                         DetailLine("Densité",m.density); DetailLine("Trace",m.streak); DetailLine("Clivage",m.cleavage)
                     }
                 },
