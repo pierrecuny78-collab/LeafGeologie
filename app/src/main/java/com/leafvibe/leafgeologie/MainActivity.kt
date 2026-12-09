@@ -127,7 +127,7 @@ fun LeafGeologieApp(incomingText: String = "") {
                     title = { Column { Text("LeafGeologie", fontWeight = FontWeight.Bold); Text("Explorer la Terre", style = MaterialTheme.typography.labelSmall) } },
                     actions = {
                         IconButton(onClick = {
-                            val json = JSONObject().put("app","LeafGeologie").put("version","0.1.0").put("favorites",JSONArray(favorites.toList())).put("notes",notes)
+                            val json = JSONObject().put("app","LeafGeologie").put("version","0.1.0").put("favorites",JSONArray(favorites.toList())).put("notes",notes).put("samples", JSONArray(samples.map { JSONObject().put("name",it.name).put("place",it.place).put("date",it.date).put("details",it.details) }))
                             val send = Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_TEXT,json.toString(2))
                             context.startActivity(Intent.createChooser(send,"Exporter mes données"))
                         }) { Icon(Icons.Default.IosShare, contentDescription = "Exporter JSON") }
