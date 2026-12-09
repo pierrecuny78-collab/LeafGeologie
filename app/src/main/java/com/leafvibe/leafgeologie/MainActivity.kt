@@ -198,6 +198,8 @@ fun LeafGeologieApp(incomingText: String = "") {
                 GeologyAtlas(Modifier.fillMaxSize().padding(padding)) { tab = 0 }
             } else if (tab == 6) {
                 GeologyCompare(Modifier.fillMaxSize().padding(padding)) { tab = 0 }
+            } else if (tab == 7) {
+                WorldGeologyAtlas(Modifier.fillMaxSize().padding(padding)) { tab = 0 }
             } else {
                 Column(Modifier.fillMaxSize().padding(padding)) {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -226,6 +228,16 @@ fun LeafGeologieApp(incomingText: String = "") {
                                     Text("Propriétés côte à côte : composition, dureté, éclat…", style = MaterialTheme.typography.bodySmall)
                                 }
                                 Text("Ouvrir  ›", color = LeafGreen, style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                        Card(onClick = { tab = 7 }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = LeafMint)) {
+                            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("🌐", style = MaterialTheme.typography.headlineMedium)
+                                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                    Text("Atlas géologique mondial", fontWeight = FontWeight.Bold)
+                                    Text("Sites remarquables sur les six continents", style = MaterialTheme.typography.bodySmall)
+                                }
+                                Text("Explorer  ›", color = LeafGreen, style = MaterialTheme.typography.labelMedium)
                             }
                         }
                         OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Minéral, formule, propriété…") }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true, shape = RoundedCornerShape(16.dp))
@@ -544,6 +556,67 @@ private fun CompareLine(label: String, left: String, right: String) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(left, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                 Text(right, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+
+private data class WorldGeologySite(
+    val continent: String, val name: String, val country: String,
+    val type: String, val formation: String, val observe: String, val marker: String
+)
+
+private val worldGeologySites = listOf(
+    WorldGeologySite("Europe","Chaussée des Géants","Irlande du Nord, Royaume-Uni","Coulées basaltiques","Des laves basaltiques se sont refroidies et fracturées en colonnes polygonales il y a environ 60 millions d’années.","Colonnes de basalte, falaises et succession de coulées volcaniques.","🇬🇧"),
+    WorldGeologySite("Europe","Dolomites","Italie","Montagnes et anciennes plateformes carbonatées","Des récifs et dépôts marins anciens ont été soulevés et modelés par la tectonique, l’érosion et les glaciations.","Tours calcaires, couches sédimentaires et traces d’anciens environnements marins.","🇮🇹"),
+    WorldGeologySite("Europe","Santorin","Grèce","Caldeira volcanique","L’édifice volcanique a connu plusieurs phases éruptives et l’effondrement d’une partie du volcan a contribué à former la caldeira.","Falaises de dépôts volcaniques, ponces et paysages de caldeira.","🇬🇷"),
+    WorldGeologySite("Asie","Himalaya","Népal, Inde, Bhoutan, Chine et Pakistan","Chaîne de collision continentale","La convergence de la plaque indienne et de la plaque eurasienne provoque le raccourcissement et le soulèvement de la croûte.","Plis, failles, roches métamorphiques et hauts reliefs.","🏔️"),
+    WorldGeologySite("Asie","Mont Fuji","Japon","Volcan composite","Le Fuji est un stratovolcan construit par l’accumulation de produits éruptifs au fil de plusieurs phases volcaniques.","Cône volcanique, coulées de lave et dépôts pyroclastiques.","🇯🇵"),
+    WorldGeologySite("Asie","Karst de Guilin","Chine","Relief karstique","La dissolution progressive de roches carbonatées par l’eau a sculpté des reliefs isolés et des vallées.","Pics calcaires, grottes, dolines et rivières.","🇨🇳"),
+    WorldGeologySite("Afrique","Vallée du Rift est-africain","Éthiopie, Kenya, Tanzanie et pays voisins","Rift continental","L’extension de la lithosphère étire et fracture la croûte, avec une activité volcanique et sismique associée.","Escarpements, fossés tectoniques, lacs et volcans.","🌍"),
+    WorldGeologySite("Afrique","Cratère du Ngorongoro","Tanzanie","Grande caldeira volcanique","L’effondrement d’un ancien édifice volcanique a laissé une vaste dépression circulaire.","Bord de caldeira, roches volcaniques et dépôts liés à l’activité passée.","🇹🇿"),
+    WorldGeologySite("Amérique du Nord","Grand Canyon","États-Unis","Canyon et strates sédimentaires","Le Colorado a incisé un plateau soulevé, exposant une succession de couches rocheuses représentant une longue histoire géologique.","Strates horizontales, discordances et roches très anciennes dans les profondeurs du canyon.","🇺🇸"),
+    WorldGeologySite("Amérique du Nord","Yellowstone","États-Unis","Caldeira et système hydrothermal","Un vaste champ volcanique rhyolitique a connu plusieurs cycles éruptifs et conserve une activité hydrothermale importante.","Sources chaudes, geysers, dépôts de tuf et reliefs volcaniques.","🇺🇸"),
+    WorldGeologySite("Amérique du Sud","Îles Galápagos","Équateur","Archipel volcanique océanique","Les îles se sont formées par volcanisme au-dessus d’une zone de remontée mantellique ; les îles occidentales sont généralement plus jeunes.","Cônes volcaniques, coulées de lave et évolution des îles d’ouest en est.","🇪🇨"),
+    WorldGeologySite("Amérique du Sud","Salar d’Atacama","Chili","Bassin évaporitique","Dans un bassin aride fermé, l’évaporation concentre les sels et favorise la formation de dépôts évaporitiques.","Croûtes salines, saumures et dépôts de sels.","🇨🇱"),
+    WorldGeologySite("Océanie","Uluru","Australie","Grand relief de grès","Ce relief est constitué de grès et de roches sédimentaires fortement inclinées, exposés par l’érosion du paysage environnant.","Stratification, fractures et formes sculptées par l’altération.","🇦🇺"),
+    WorldGeologySite("Océanie","Tongariro","Nouvelle-Zélande","Complexe volcanique","Un ensemble de volcans construit par des épisodes successifs de volcanisme dans une zone de subduction.","Cônes, cratères, coulées et dépôts volcaniques.","🇳🇿"),
+    WorldGeologySite("Océanie","Grande Barrière de corail","Australie","Structure récifale biogénique","Des organismes constructeurs de récifs ont édifié une vaste structure carbonatée au fil du temps, sur un socle géologique plus ancien.","Récifs, sédiments carbonatés et relations entre organismes et géologie.","🐠"),
+    WorldGeologySite("Antarctique","Vallées sèches de McMurdo","Antarctique","Paysage glaciaire et désert froid","Le climat extrêmement sec et les vents catabatiques limitent la couverture de glace dans certaines vallées, où l’on observe des formes glaciaires et périglaciaires.","Moraines, glaciers, sols polygonaux et roches exposées.","🧊")
+)
+
+@Composable
+private fun WorldGeologyAtlas(modifier: Modifier = Modifier, onBack: () -> Unit) {
+    val continents = listOf("Tous","Europe","Asie","Afrique","Amérique du Nord","Amérique du Sud","Océanie","Antarctique")
+    var selectedContinent by remember { mutableStateOf("Tous") }
+    val sites = worldGeologySites.filter { selectedContinent == "Tous" || it.continent == selectedContinent }
+    Column(modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+        TextButton(onClick = onBack) { Text("‹ Retour à l’exploration") }
+        Text("Atlas géologique mondial", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Des exemples de paysages et de formations géologiques répartis sur les six continents habités et l’Antarctique.")
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            continents.forEach { continent ->
+                FilterChip(selected = selectedContinent == continent, onClick = { selectedContinent = continent }, label = { Text(continent) })
+            }
+        }
+        Text("${sites.size} site(s) présenté(s)", style = MaterialTheme.typography.labelMedium, color = LeafGreen)
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
+            items(sites, key = { it.name }) { site ->
+                Card(shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = if (site.continent == "Europe") LeafMint else Color.White)) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(site.marker, style = MaterialTheme.typography.headlineSmall)
+                            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                                Text(site.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                Text("${site.country} · ${site.continent}", style = MaterialTheme.typography.labelSmall, color = LeafGreen)
+                            }
+                        }
+                        Text(site.type, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text(site.formation, style = MaterialTheme.typography.bodySmall)
+                        Text("À observer : ${site.observe}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
         }
     }
