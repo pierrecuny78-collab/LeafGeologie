@@ -46,7 +46,35 @@ private val minerals = listOf(
     Mineral("fluorite","Fluorite","CaF₂","Halogénures","Violet, vert, jaune ou incolore",4f,"Vitreux","3,18","Blanche","Quatre directions parfaites","La fluorite présente souvent des couleurs variées et une fluorescence sous UV."),
     Mineral("hematite","Hématite","Fe₂O₃","Oxydes","Gris acier à rouge brun",5.5f,"Métallique à terreux","5,3","Rouge brun","Aucun clivage","Important minerai de fer. Sa trace rouge brun est caractéristique."),
     Mineral("pyrite","Pyrite","FeS₂","Sulfures","Jaune laiton",6.5f,"Métallique","5,0","Noire verdâtre","Faible ou indistinct","Souvent appelée or des fous, elle forme fréquemment des cristaux cubiques."),
-    Mineral("olivine","Olivine","(Mg,Fe)₂SiO₄","Silicates","Vert olive",6.5f,"Vitreux","3,2–4,4","Blanche","Faible","Minéral fréquent dans certaines roches du manteau et les basaltes.")
+    Mineral("olivine","Olivine","(Mg,Fe)₂SiO₄","Silicates","Vert olive",6.5f,"Vitreux","3,2–4,4","Blanche","Faible","Minéral fréquent dans certaines roches du manteau et les basaltes."),
+
+    Mineral("amethyst","Améthyste","SiO₂","Silicates","Violet",7f,"Vitreux","2,65","Blanche","Aucun clivage net","Variété violette du quartz."),
+    Mineral("magnetite","Magnétite","Fe₃O₄","Oxydes","Noir",6f,"Métallique","5,2","Noire","Imparfait","Oxyde de fer souvent magnétique."),
+    Mineral("biotite","Biotite","K(Mg,Fe)₃AlSi₃O₁₀(OH)₂","Silicates","Brun foncé à noir",3f,"Vitreux à nacré","2,8–3,4","Blanche à grise","Un clivage parfait","Mica sombre fréquent dans les granites et gneiss."),
+    Mineral("corundum","Corindon","Al₂O₃","Oxydes","Variable",9f,"Adamantin à vitreux","4,0","Blanche","Aucun","Minéral très dur ; rubis et saphir en sont des variétés gemmes."),
+    Mineral("diamond","Diamant","C","Éléments natifs","Incolore ou varié",10f,"Adamantin","3,52","Variable","Parfait octaédrique","Carbone cristallisé, référence de dureté maximale."),
+    Mineral("dolomite","Dolomite","CaMg(CO₃)₂","Carbonates","Blanc, rose ou gris",3.5f,"Vitreux à nacré","2,85","Blanche","Rhomboédrique","Carbonate fréquent dans les dolomies."),
+    Mineral("apatite","Apatite","Ca₅(PO₄)₃(F,Cl,OH)","Phosphates","Vert, bleu ou brun",5f,"Vitreux","3,2","Blanche","Imparfait","Minéral phosphate présent dans de nombreuses roches."),
+    Mineral("sulfur","Soufre natif","S","Éléments natifs","Jaune",2f,"Résineux","2,1","Blanche à jaune pâle","Imparfait","Élément natif associé notamment aux environnements volcaniques."),
+    Mineral("tourmaline","Tourmaline","Groupe de silicates","Silicates","Noir, vert, rose",7–7.5f,"Vitreux","3,0–3,3","Blanche","Indistinct","Groupe de silicates aux compositions et couleurs variées."),
+    Mineral("garnet","Grenat","Groupe de silicates","Silicates","Rouge, brun, vert",6.5–7.5f,"Vitreux","3,5–4,3","Blanche","Aucun","Groupe de minéraux fréquent dans les roches métamorphiques."),
+    Mineral("granite","Granite","Quartz + feldspaths + micas","Roches magmatiques","Clair, moucheté",0f,"Granulaire","—","—","—","Roche plutonique à gros cristaux, refroidie lentement en profondeur."),
+    Mineral("basalt","Basalte","Plagioclase + pyroxène ± olivine","Roches magmatiques","Gris foncé à noir",0f,"Fin","—","—","—","Roche volcanique sombre à grains généralement très fins."),
+    Mineral("obsidian","Obsidienne","Verre volcanique","Roches magmatiques","Noir, brun ou vert",0f,"Vitreux","—","—","—","Verre naturel issu du refroidissement rapide d'une lave."),
+    Mineral("pumice","Pierre ponce","Verre volcanique vésiculaire","Roches magmatiques","Claire",0f,"Poreux","Faible","—","—","Roche volcanique très poreuse, parfois assez légère pour flotter."),
+    Mineral("limestone","Calcaire","Principalement CaCO₃","Roches sédimentaires","Blanc, beige ou gris",0f,"Variable","—","—","—","Roche carbonatée souvent constituée de calcite et de fossiles."),
+    Mineral("sandstone","Grès","Grains de sable cimentés","Roches sédimentaires","Beige, rouge ou gris",0f,"Granulaire","—","—","—","Roche détritique composée de grains de sable consolidés."),
+    Mineral("conglomerate","Conglomérat","Galets et matrice","Roches sédimentaires","Variable",0f,"Granulaire","—","—","—","Roche sédimentaire contenant des éléments arrondis cimentés."),
+    Mineral("gneiss","Gneiss","Quartz, feldspaths, micas","Roches métamorphiques","Rubané clair et sombre",0f,"Rubané","—","—","—","Roche métamorphique montrant souvent une alternance de bandes minérales."),
+    Mineral("marble","Marbre","Calcite ou dolomite","Roches métamorphiques","Blanc ou veiné",0f,"Cristallin","—","—","—","Roche issue du métamorphisme d'un calcaire ou d'une dolomie."),
+    Mineral("slate","Ardoise","Minéraux très fins","Roches métamorphiques","Gris, noir, vert",0f,"Mat","—","—","—","Roche métamorphique à débit planaire en plaques fines."),
+    Mineral("ammonite","Ammonite","Coquille fossilisée","Fossiles","Brun, beige ou gris",0f,"Fossile","—","—","—","Mollusque marin à coquille enroulée, très utile en biostratigraphie."),
+    Mineral("trilobite","Trilobite","Exosquelette fossilisé","Fossiles","Brun ou gris",0f,"Fossile","—","—","—","Arthropode marin disparu, caractéristique du Paléozoïque."),
+    Mineral("belemnite","Bélemnite","Rostre interne","Fossiles","Brun clair",0f,"Fossile","—","—","—","Céphalopode marin du Mésozoïque dont le rostre est allongé."),
+    Mineral("petrified_wood","Bois pétrifié","Silice remplaçant le bois","Fossiles","Brun, rouge ou multicolore",0f,"Fossile","—","—","—","Bois fossilisé dont les structures peuvent rester visibles."),
+    Mineral("nummulite","Nummulite","Test calcaire","Fossiles","Crème à brun",0f,"Fossile","—","—","—","Grand foraminifère marin à test souvent discoïde."),
+    Mineral("fern_fossil","Fougère fossile","Empreinte végétale","Fossiles","Noir sur roche claire",0f,"Fossile","—","—","—","Empreinte de fronde végétale conservée dans une roche sédimentaire.")
+
 )
 
 class MainActivity : ComponentActivity() {
@@ -117,7 +145,7 @@ fun LeafGeologieApp(incomingText: String = "") {
                         OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Minéral, formule, propriété…") }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true, shape = RoundedCornerShape(16.dp))
                         Text("Famille minérale", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            families.take(4).forEach { f -> FilterChip(selected = family == f, onClick = { family = f }, label = { Text(f, maxLines = 1) }) }
+                            families.forEach { f -> FilterChip(selected = family == f, onClick = { family = f }, label = { Text(f, maxLines = 1) }) }
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Dureté maximale : ${maxHardness.toInt()} Mohs", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
