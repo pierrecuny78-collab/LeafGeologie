@@ -96,7 +96,7 @@ fun LeafGeologieApp(incomingText: String = "") {
     var selected by remember { mutableStateOf<Mineral?>(null) }
     var maxHardness by remember { mutableFloatStateOf(10f) }
     var family by remember { mutableStateOf("Toutes") }
-    val families = listOf("Toutes", "Silicates", "Carbonates", "Oxydes", "Sulfates", "Sulfures", "Halogénures")
+    val families = listOf("Toutes", "Silicates", "Carbonates", "Oxydes", "Sulfates", "Sulfures", "Halogénures", "Phosphates", "Éléments natifs", "Roches magmatiques", "Roches sédimentaires", "Roches métamorphiques", "Fossiles")
     val visible = minerals.filter { m ->
         listOf(m.name, m.formula, m.family, m.description, m.color).any { it.contains(search, true) } &&
             (family == "Toutes" || m.family == family) && m.hardness <= maxHardness &&
