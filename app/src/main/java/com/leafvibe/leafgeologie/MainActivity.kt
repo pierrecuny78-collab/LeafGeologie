@@ -239,7 +239,7 @@ private fun QuizScreen(modifier: Modifier = Modifier) {
         Text("Teste tes connaissances et découvre pourquoi une réponse est correcte.")
         LinearProgressIndicator(progress = { (index + 1).toFloat() / questions.size }, modifier = Modifier.fillMaxWidth(), color = LeafGreen)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Question \${index + 1} / \${questions.size}", style = MaterialTheme.typography.labelLarge)
+            Text("Question ${index + 1} / ${questions.size}", style = MaterialTheme.typography.labelLarge)
             Text("Score : $score", style = MaterialTheme.typography.labelLarge, color = LeafGreen, fontWeight = FontWeight.Bold)
         }
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
@@ -257,13 +257,13 @@ private fun QuizScreen(modifier: Modifier = Modifier) {
                     ) { Text(choice) }
                 }
                 if (answer != -1) {
-                    Text(if (answer == q.answer) "Bonne réponse !" else "Pas tout à fait : la bonne réponse est \${q.choices[q.answer]}.", color = LeafGreen, fontWeight = FontWeight.Bold)
+                    Text(if (answer == q.answer) "Bonne réponse !" else "Pas tout à fait : la bonne réponse est ${q.choices[q.answer]}.", color = LeafGreen, fontWeight = FontWeight.Bold)
                     Text(q.explanation, style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
         if (index == questions.lastIndex && answer != -1) {
-            Text("Quiz terminé : $score / \${questions.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("Quiz terminé : $score / ${questions.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Button(onClick = { index = 0; score = 0; answer = -1 }, modifier = Modifier.fillMaxWidth()) { Text("Recommencer") }
         } else {
             Button(onClick = { if (answer != -1) { index++; answer = -1 } }, enabled = answer != -1, modifier = Modifier.fillMaxWidth()) { Text("Question suivante") }
