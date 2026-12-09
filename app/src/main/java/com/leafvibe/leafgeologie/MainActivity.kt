@@ -73,7 +73,18 @@ private val minerals = listOf(
     Mineral("belemnite","Bélemnite","Rostre interne","Fossiles","Brun clair",0f,"Fossile","—","—","—","Céphalopode marin du Mésozoïque dont le rostre est allongé."),
     Mineral("petrified_wood","Bois pétrifié","Silice remplaçant le bois","Fossiles","Brun, rouge ou multicolore",0f,"Fossile","—","—","—","Bois fossilisé dont les structures peuvent rester visibles."),
     Mineral("nummulite","Nummulite","Test calcaire","Fossiles","Crème à brun",0f,"Fossile","—","—","—","Grand foraminifère marin à test souvent discoïde."),
-    Mineral("fern_fossil","Fougère fossile","Empreinte végétale","Fossiles","Noir sur roche claire",0f,"Fossile","—","—","—","Empreinte de fronde végétale conservée dans une roche sédimentaire.")
+    Mineral("fern_fossil","Fougère fossile","Empreinte végétale","Fossiles","Noir sur roche claire",0f,"Fossile","—","—","—","Empreinte de fronde végétale conservée dans une roche sédimentaire."),
+    Mineral("pyroxene","Pyroxène","Groupe de silicates","Silicates","Vert foncé à noir",5.5f,"Vitreux","3,2–3,6","Grise à verdâtre","Deux directions presque à 90°","Famille de silicates ferromagnésiens fréquente dans les basaltes et les gabbros."),
+    Mineral("amphibole","Hornblende (amphibole)","Groupe de silicates","Silicates","Noir à vert sombre",5.5f,"Vitreux","3,0–3,5","Grise","Deux directions à environ 56° et 124°","Minéral courant des roches magmatiques et métamorphiques."),
+    Mineral("kaolinite","Kaolinite","Al₂Si₂O₅(OH)₄","Silicates","Blanc à crème",2f,"Terreux à mat","2,6","Blanche","Un clivage parfait","Minéral argileux issu notamment de l’altération des feldspaths."),
+    Mineral("talc","Talc","Mg₃Si₄O₁₀(OH)₂","Silicates","Blanc, vert pâle",1f,"Nacré à gras","2,7–2,8","Blanche","Un clivage parfait","Minéral le plus tendre de l’échelle de Mohs ; toucher souvent savonneux."),
+    Mineral("barite","Barytine","BaSO₄","Sulfates","Blanc, jaune, bleu",3f,"Vitreux à nacré","4,5","Blanche","Parfait","Sulfate dense utilisé notamment comme source de baryum."),
+    Mineral("aragonite","Aragonite","CaCO₃","Carbonates","Blanc, brun ou coloré",3.5f,"Vitreux","2,9","Blanche","Distinct","Autre forme cristalline du carbonate de calcium, présente dans certaines coquilles."),
+    Mineral("rhyolite","Rhyolite","Quartz + feldspaths","Roches magmatiques","Claire, rosée ou grise",0f,"Fin à porphyrique","—","—","—","Roche volcanique riche en silice, équivalent volcanique du granite."),
+    Mineral("andesite","Andésite","Plagioclase + amphibole/pyroxène","Roches magmatiques","Grise",0f,"Fin à porphyrique","—","—","—","Roche volcanique intermédiaire fréquente dans les arcs volcaniques."),
+    Mineral("schist","Schiste","Micas + quartz ± autres minéraux","Roches métamorphiques","Gris, vert ou brun",0f,"Feuilleté","—","—","—","Roche métamorphique présentant une schistosité et souvent riche en micas."),
+    Mineral("quartzite","Quartzite","Quartz","Roches métamorphiques","Blanc, gris ou rose",0f,"Granulaire à vitreux","—","—","—","Roche métamorphique très dure issue généralement d’un grès quartzique."),
+    Mineral("sea_urchin_fossil","Oursin fossile","Test et radioles fossilisés","Fossiles","Crème, brun ou gris",0f,"Fossile","—","—","—","Échinoderme marin dont le test globuleux peut être conservé dans les sédiments.")
 
 )
 
@@ -121,6 +132,7 @@ fun LeafGeologieApp(incomingText: String = "") {
                     NavigationBarItem(tab == 0, { tab = 0 }, icon = { Text("◈") }, label = { Text("Explorer") })
                     NavigationBarItem(tab == 1, { tab = 1 }, icon = { Icon(Icons.Default.BookmarkBorder, null) }, label = { Text("Favoris") })
                     NavigationBarItem(tab == 2, { tab = 2 }, icon = { Text("▤") }, label = { Text("Carnet") })
+                    NavigationBarItem(tab == 3, { tab = 3 }, icon = { Text("✓") }, label = { Text("Quiz") })
                 }
             },
             containerColor = MaterialTheme.colorScheme.background
@@ -132,6 +144,8 @@ fun LeafGeologieApp(incomingText: String = "") {
                     OutlinedTextField(value = notes, onValueChange = { notes = it; prefs.edit().putString("notes",it).apply() }, modifier = Modifier.fillMaxWidth().weight(1f), label = { Text("Mes observations") }, placeholder = { Text("Roche observée, lieu, couleur, texture…") })
                     Text("Enregistrement automatique sur cet appareil", color = LeafGreen, style = MaterialTheme.typography.labelSmall)
                 }
+            } else if (tab == 3) {
+                QuizScreen(Modifier.fillMaxSize().padding(padding))
             } else {
                 Column(Modifier.fillMaxSize().padding(padding)) {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -195,6 +209,64 @@ fun LeafGeologieApp(incomingText: String = "") {
                 confirmButton = { TextButton(onClick = { selected = null }) { Text("Fermer") } },
                 dismissButton = { TextButton(onClick = { favorites = favorites + m.id; prefs.edit().putStringSet("favorites",favorites).apply() }) { Text("Ajouter aux favoris") } }
             )
+        }
+    }
+}
+
+
+private data class QuizQuestion(val prompt: String, val choices: List<String>, val answer: Int, val explanation: String)
+
+@Composable
+private fun QuizScreen(modifier: Modifier = Modifier) {
+    val questions = remember {
+        listOf(
+            QuizQuestion("Quel minéral sert de référence à 10 sur l'échelle de Mohs ?", listOf("Quartz", "Corindon", "Diamant", "Calcite"), 2, "Le diamant est le minéral de référence le plus dur de l'échelle de Mohs."),
+            QuizQuestion("Quelle est la formule chimique du quartz ?", listOf("CaCO₃", "SiO₂", "NaCl", "Fe₂O₃"), 1, "Le quartz est composé de dioxyde de silicium : SiO₂."),
+            QuizQuestion("Quelle roche volcanique est l'équivalent du granite ?", listOf("Rhyolite", "Gneiss", "Marbre", "Grès"), 0, "La rhyolite est une roche volcanique riche en silice, proche du granite par sa composition."),
+            QuizQuestion("Quel minéral réagit à l'acide dilué ?", listOf("Halite", "Calcite", "Muscovite", "Diamant"), 1, "La calcite, constituant majeur des calcaires, réagit à l'acide dilué."),
+            QuizQuestion("Quelle roche provient du métamorphisme d'un calcaire ?", listOf("Basalte", "Ardoise", "Marbre", "Obsidienne"), 2, "Le marbre se forme par recristallisation d'un calcaire ou d'une dolomie."),
+            QuizQuestion("Quel fossile possède une coquille enroulée ?", listOf("Trilobite", "Ammonite", "Bélemnite", "Nummulite"), 1, "Les ammonites sont des céphalopodes marins à coquille généralement enroulée."),
+            QuizQuestion("Quelle est la dureté du talc sur l'échelle de Mohs ?", listOf("1", "3", "5", "7"), 0, "Le talc est le minéral le plus tendre de l'échelle de Mohs."),
+            QuizQuestion("Quelle roche est un verre volcanique naturel ?", listOf("Conglomérat", "Obsidienne", "Quartzite", "Gneiss"), 1, "L'obsidienne se forme lors du refroidissement rapide d'une lave, sans cristallisation notable.")
+        )
+    }
+    var index by remember { mutableIntStateOf(0) }
+    var score by remember { mutableIntStateOf(0) }
+    var answer by remember { mutableIntStateOf(-1) }
+    val q = questions[index]
+    Column(modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text("Quiz géologique", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Teste tes connaissances et découvre pourquoi une réponse est correcte.")
+        LinearProgressIndicator(progress = { (index + 1).toFloat() / questions.size }, modifier = Modifier.fillMaxWidth(), color = LeafGreen)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Question \${index + 1} / \${questions.size}", style = MaterialTheme.typography.labelLarge)
+            Text("Score : $score", style = MaterialTheme.typography.labelLarge, color = LeafGreen, fontWeight = FontWeight.Bold)
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(q.prompt, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                q.choices.forEachIndexed { i, choice ->
+                    OutlinedButton(
+                        onClick = { if (answer == -1) { answer = i; if (i == q.answer) score++ } },
+                        enabled = answer == -1,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (answer == i) LeafMint else Color.Transparent,
+                            contentColor = LeafDeep
+                        )
+                    ) { Text(choice) }
+                }
+                if (answer != -1) {
+                    Text(if (answer == q.answer) "Bonne réponse !" else "Pas tout à fait : la bonne réponse est \${q.choices[q.answer]}.", color = LeafGreen, fontWeight = FontWeight.Bold)
+                    Text(q.explanation, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        if (index == questions.lastIndex && answer != -1) {
+            Text("Quiz terminé : $score / \${questions.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Button(onClick = { index = 0; score = 0; answer = -1 }, modifier = Modifier.fillMaxWidth()) { Text("Recommencer") }
+        } else {
+            Button(onClick = { if (answer != -1) { index++; answer = -1 } }, enabled = answer != -1, modifier = Modifier.fillMaxWidth()) { Text("Question suivante") }
         }
     }
 }
