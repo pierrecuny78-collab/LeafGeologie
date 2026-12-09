@@ -31,6 +31,8 @@ private val LeafGreen = Color(0xFF2F855A)
 private val LeafDeep = Color(0xFF10251D)
 private val LeafMint = Color(0xFFE7F3EA)
 
+private data class FieldSample(val name: String, val place: String, val date: String, val details: String)
+
 data class Mineral(
     val id: String, val name: String, val formula: String, val family: String,
     val color: String, val hardness: Float, val luster: String,
@@ -103,6 +105,10 @@ fun LeafGeologieApp(incomingText: String = "") {
     val prefs = remember { context.getSharedPreferences("leaf_geologie", 0) }
     var favorites by remember { mutableStateOf(prefs.getStringSet("favorites", emptySet())?.toSet() ?: emptySet()) }
     var notes by remember { mutableStateOf(prefs.getString("notes", "") ?: "") }
+    var sampleName by remember { mutableStateOf("") }
+    var samplePlace by remember { mutableStateOf("") }
+    var sampleDetails by remember { mutableStateOf("") }
+    var samples by remember { mutableStateOf(runCatching { val a = JSONArray(prefs.getString("samples", "[]") ?: "[]"); (0 until a.length()).map { i -> a.getJSONObject(i).let { FieldSample(it.optString("name"), it.optString("place"), it.optString("date"), it.optString("details")) } } }.getOrDefault(emptyList())) }
     var search by remember { mutableStateOf(incomingText) }
     var tab by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf<Mineral?>(null) }
@@ -140,11 +146,49 @@ fun LeafGeologieApp(incomingText: String = "") {
             containerColor = MaterialTheme.colorScheme.background
         ) { padding ->
             if (tab == 2) {
-                Column(Modifier.fillMaxSize().padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("Mon carnet géologique", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("Conserve tes observations et recherches sur le terrain.")
-                    OutlinedTextField(value = notes, onValueChange = { notes = it; prefs.edit().putString("notes",it).apply() }, modifier = Modifier.fillMaxWidth().weight(1f), label = { Text("Mes observations") }, placeholder = { Text("Roche observée, lieu, couleur, texture…") })
-                    Text("Enregistrement automatique sur cet appareil", color = LeafGreen, style = MaterialTheme.typography.labelSmall)
+                    Text("Un carnet de terrain hors ligne pour conserver tes trouvailles.")
+                    Text("Notes libres", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    OutlinedTextField(value = notes, onValueChange = { notes = it; prefs.edit().putString("notes", it).apply() }, modifier = Modifier.fillMaxWidth(), minLines = 3, label = { Text("Mes notes") }, placeholder = { Text("Questions, idées, observations générales…") })
+                    HorizontalDivider()
+                    Text("Ajouter un échantillon", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    OutlinedTextField(value = sampleName, onValueChange = { sampleName = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Nom ou identification provisoire") })
+                    OutlinedTextField(value = samplePlace, onValueChange = { samplePlace = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Lieu de découverte (facultatif)") })
+                    OutlinedTextField(value = sampleDetails, onValueChange = { sampleDetails = it }, modifier = Modifier.fillMaxWidth(), minLines = 2, label = { Text("Description : couleur, texture, forme…") })
+                    Button(onClick = {
+                        if (sampleName.isNotBlank()) {
+                            val entry = FieldSample(sampleName.trim(), samplePlace.trim(), java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.FRANCE).format(java.util.Date()), sampleDetails.trim())
+                            samples = listOf(entry) + samples
+                            val json = JSONArray()
+                            samples.forEach { json.put(JSONObject().put("name",it.name).put("place",it.place).put("date",it.date).put("details",it.details)) }
+                            prefs.edit().putString("samples",json.toString()).apply()
+                            sampleName = ""; samplePlace = ""; sampleDetails = ""
+                        }
+                    }, enabled = sampleName.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Enregistrer l’échantillon") }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Mes échantillons", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text("${samples.size} enregistré(s)", color = LeafGreen, style = MaterialTheme.typography.labelMedium)
+                    }
+                    if (samples.isEmpty()) Text("Aucun échantillon pour le moment.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    samples.forEachIndexed { index, item ->
+                        Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = LeafMint)) {
+                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(item.name, modifier = Modifier.weight(1f), fontWeight = FontWeight.Bold, color = LeafDeep)
+                                    IconButton(onClick = {
+                                        samples = samples.filterIndexed { i, _ -> i != index }
+                                        val json = JSONArray()
+                                        samples.forEach { json.put(JSONObject().put("name",it.name).put("place",it.place).put("date",it.date).put("details",it.details)) }
+                                        prefs.edit().putString("samples",json.toString()).apply()
+                                    }) { Text("✕", color = LeafGreen) }
+                                }
+                                Text(item.date + if (item.place.isNotBlank()) " · ${item.place}" else "", style = MaterialTheme.typography.labelSmall, color = LeafGreen)
+                                if (item.details.isNotBlank()) Text(item.details, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                    Text("Données conservées localement. Le lieu est facultatif : aucune géolocalisation automatique.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                 }
             } else if (tab == 3) {
                 QuizScreen(Modifier.fillMaxSize().padding(padding))
