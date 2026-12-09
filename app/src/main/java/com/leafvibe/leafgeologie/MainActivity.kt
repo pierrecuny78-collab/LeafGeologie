@@ -135,7 +135,6 @@ fun LeafGeologieApp(incomingText: String = "") {
                     NavigationBarItem(tab == 2, { tab = 2 }, icon = { Text("▤") }, label = { Text("Carnet") })
                     NavigationBarItem(tab == 3, { tab = 3 }, icon = { Text("✓") }, label = { Text("Quiz") })
                     NavigationBarItem(tab == 4, { tab = 4 }, icon = { Text("⚗") }, label = { Text("Labo") })
-                    NavigationBarItem(tab == 5, { tab = 5 }, icon = { Text("🌍") }, label = { Text("Atlas") })
                 }
             },
             containerColor = MaterialTheme.colorScheme.background
@@ -152,7 +151,7 @@ fun LeafGeologieApp(incomingText: String = "") {
             } else if (tab == 4) {
                 IdentificationLab(Modifier.fillMaxSize().padding(padding))
             } else if (tab == 5) {
-                GeologyAtlas(Modifier.fillMaxSize().padding(padding))
+                GeologyAtlas(Modifier.fillMaxSize().padding(padding)) { tab = 0 }
             } else {
                 Column(Modifier.fillMaxSize().padding(padding)) {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -236,7 +235,7 @@ fun LeafGeologieApp(incomingText: String = "") {
 private data class AtlasEntry(val period: String, val date: String, val life: String, val geology: String, val marker: String)
 
 @Composable
-private fun GeologyAtlas(modifier: Modifier = Modifier) {
+private fun GeologyAtlas(modifier: Modifier = Modifier, onBack: () -> Unit) {
     val eras = listOf(
         AtlasEntry("Précambrien", "4,54 milliards à 539 millions d’années", "Premières formes de vie, d’abord microbiennes ; oxygénation progressive de l’atmosphère.", "Formation des premiers continents et des très anciennes roches ; refroidissement de la Terre et mise en place des océans.", "🌋"),
         AtlasEntry("Cambrien", "539 à 485 millions d’années", "Grande diversification des animaux marins ; les organismes à parties dures se fossilisent plus facilement.", "Vastes mers peu profondes ; trilobites fréquents dans les archives fossiles.", "🦐"),
@@ -256,6 +255,7 @@ private fun GeologyAtlas(modifier: Modifier = Modifier) {
         Triple("Volcanisme", "Un volcan émet du magma devenu lave, des gaz et parfois des fragments solides. Le style éruptif dépend notamment du magma et du contexte.", "🌋")
     )
     Column(modifier.padding(horizontal = 16.dp, vertical = 14.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TextButton(onClick = onBack) { Text("‹ Retour à l’exploration") }
         Text("Atlas géologique", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text("Une traversée chronologique de l’histoire de la Terre, puis les mécanismes qui façonnent sa surface.")
         Surface(color = LeafDeep, shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
