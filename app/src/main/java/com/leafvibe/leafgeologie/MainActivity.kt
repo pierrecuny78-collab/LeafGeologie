@@ -196,6 +196,8 @@ fun LeafGeologieApp(incomingText: String = "") {
                 IdentificationLab(Modifier.fillMaxSize().padding(padding))
             } else if (tab == 5) {
                 GeologyAtlas(Modifier.fillMaxSize().padding(padding)) { tab = 0 }
+            } else if (tab == 6) {
+                GeologyCompare(Modifier.fillMaxSize().padding(padding)) { tab = 0 }
             } else {
                 Column(Modifier.fillMaxSize().padding(padding)) {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -212,6 +214,16 @@ fun LeafGeologieApp(incomingText: String = "") {
                                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
                                     Text("Atlas de l’histoire de la Terre", fontWeight = FontWeight.Bold)
                                     Text("Ères, fossiles, tectonique et volcans", style = MaterialTheme.typography.bodySmall)
+                                }
+                                Text("Ouvrir  ›", color = LeafGreen, style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                        Card(onClick = { tab = 6 }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                            Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("⚖️", style = MaterialTheme.typography.headlineMedium)
+                                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                    Text("Comparer deux spécimens", fontWeight = FontWeight.Bold)
+                                    Text("Propriétés côte à côte : composition, dureté, éclat…", style = MaterialTheme.typography.bodySmall)
                                 }
                                 Text("Ouvrir  ›", color = LeafGreen, style = MaterialTheme.typography.labelMedium)
                             }
@@ -465,5 +477,74 @@ private fun DetailLine(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         Text(value, fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+
+@Composable
+private fun GeologyCompare(modifier: Modifier = Modifier, onBack: () -> Unit) {
+    var first by remember { mutableStateOf(minerals.first()) }
+    var second by remember { mutableStateOf(minerals.getOrElse(1) { minerals.first() }) }
+    var firstOpen by remember { mutableStateOf(false) }
+    var secondOpen by remember { mutableStateOf(false) }
+    Column(modifier.padding(horizontal = 16.dp, vertical = 14.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        TextButton(onClick = onBack) { Text("‹ Retour à l’exploration") }
+        Text("Comparateur géologique", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text("Choisis deux fiches du catalogue pour comparer leurs caractéristiques. Les valeurs non applicables aux roches et fossiles sont indiquées comme telles.")
+        Text("Premier spécimen", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        Box {
+            OutlinedButton(onClick = { firstOpen = true }, modifier = Modifier.fillMaxWidth()) { Text(first.name + "  ▾") }
+            DropdownMenu(expanded = firstOpen, onDismissRequest = { firstOpen = false }, modifier = Modifier.heightIn(max = 320.dp)) {
+                minerals.forEach { item ->
+                    DropdownMenuItem(text = { Text(item.name) }, onClick = { first = item; firstOpen = false })
+                }
+            }
+        }
+        Text("Second spécimen", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        Box {
+            OutlinedButton(onClick = { secondOpen = true }, modifier = Modifier.fillMaxWidth()) { Text(second.name + "  ▾") }
+            DropdownMenu(expanded = secondOpen, onDismissRequest = { secondOpen = false }, modifier = Modifier.heightIn(max = 320.dp)) {
+                minerals.forEach { item ->
+                    DropdownMenuItem(text = { Text(item.name) }, onClick = { second = item; secondOpen = false })
+                }
+            }
+        }
+        Surface(color = LeafDeep, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+            Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(first.name, modifier = Modifier.weight(1f), color = Color.White, fontWeight = FontWeight.Bold)
+                Text(second.name, modifier = Modifier.weight(1f), color = Color.White, fontWeight = FontWeight.Bold)
+            }
+        }
+        CompareLine("Formule / composition", first.formula, second.formula)
+        CompareLine("Famille", first.family, second.family)
+        CompareLine("Couleur", first.color, second.color)
+        CompareLine("Dureté Mohs", if (first.hardness > 0f) "${first.hardness} / 10" else "Non applicable", if (second.hardness > 0f) "${second.hardness} / 10" else "Non applicable")
+        CompareLine("Éclat / texture", first.luster, second.luster)
+        CompareLine("Densité", first.density, second.density)
+        CompareLine("Trace", first.streak, second.streak)
+        CompareLine("Clivage", first.cleavage, second.cleavage)
+        Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = LeafMint)) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("À propos du premier", fontWeight = FontWeight.Bold, color = LeafDeep)
+                Text(first.description, style = MaterialTheme.typography.bodySmall)
+                HorizontalDivider()
+                Text("À propos du second", fontWeight = FontWeight.Bold, color = LeafDeep)
+                Text(second.description, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+        Text("Conseil : la dureté Mohs concerne les minéraux. Elle n’est pas utilisée ici pour les roches et les fossiles.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun CompareLine(label: String, left: String, right: String) {
+    Card(shape = RoundedCornerShape(12.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = LeafGreen, fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(left, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                Text(right, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 }
