@@ -173,7 +173,6 @@ fun LeafGeologieApp(incomingText: String = "") {
                                 Text("Ouvrir  ›", color = LeafGreen, style = MaterialTheme.typography.labelMedium)
                             }
                         }
-                        }
                         OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Minéral, formule, propriété…") }, leadingIcon = { Icon(Icons.Default.Search, null) }, singleLine = true, shape = RoundedCornerShape(16.dp))
                         Text("Famille minérale", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -338,8 +337,8 @@ private fun IdentificationLab(modifier: Modifier = Modifier) {
                 Card(shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = LeafMint)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(m.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = LeafDeep)
-                        Text("\${m.formula} · \${m.family}", style = MaterialTheme.typography.bodySmall)
-                        Text("Dureté \${m.hardness} Mohs · \${m.color} · \${m.luster} · trace \${m.streak}", style = MaterialTheme.typography.bodySmall)
+                        Text("${m.formula} · ${m.family}", style = MaterialTheme.typography.bodySmall)
+                        Text("Dureté ${m.hardness} Mohs · ${m.color} · ${m.luster} · trace ${m.streak}", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
